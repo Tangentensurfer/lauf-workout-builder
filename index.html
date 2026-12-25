@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lauf-Workout-Builder</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#111418">
+<style>
+:root{color-scheme:dark;--bg:#0e1116;--card:#171c23;--soft:#1f262f;--fg:#eef1f5;--mut:#94a0b0;--line:#2a323d;--on:#0b0f14;--bad:#ff8a80;--good:#5fd39a;--warn:#f0c060;
+ --warm:#f2a93b;--work:#f0605a;--rec:#55a7f0;--easy:#4cc38a;--cool:#8b8cf6;--int:#f0605a}
+:root[data-theme=light]{color-scheme:light;--bg:#eef1f5;--card:#fff;--soft:#f5f7fa;--fg:#17202a;--mut:#5f6b7c;--line:#dfe4eb;--on:#fff;--bad:#b42318;--good:#067647;--warn:#8a5a06;
+ --warm:#b76e00;--work:#c9362f;--rec:#1668b8;--easy:#127a4b;--cool:#5254c9;--int:#c9362f}
+body{--acc:#2fd0bd}
+:root[data-theme=light] body{--acc:#0b776c}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:680px;margin:0 auto;padding:16px 12px calc(96px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+h1{font-size:20px;margin:0;letter-spacing:-.01em}
+h2{display:flex;align-items:center;gap:10px;font-size:17px;margin:28px 2px 10px}
+h2 i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--acc);color:var(--on);font:700 14px/1 system-ui;font-style:normal}
+h2 .right{font-size:14px}
+h3{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 8px}
+input,select,button{font:inherit;color:inherit;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px}
+input,select{background:var(--bg)}
+input[type=number]{width:84px;text-align:center}
+input[type=text],input[type=password],input[type=date],select{width:100%}
+input[type=checkbox]{min-height:0;width:20px;height:20px;vertical-align:-4px;accent-color:var(--acc)}
+button{cursor:pointer;font-weight:600;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--on)}
+button.on{background:#15803d;border-color:#15803d;color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+details.card summary{cursor:pointer;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.right{margin-left:auto}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:12px}
+.seg button{border-color:transparent;background:transparent;color:var(--mut)}
+.seg button.sel{background:var(--acc);color:var(--on)}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.fields label,label.f{display:block;color:var(--mut);font-size:13px}
+.fields input{width:100%;margin-top:4px;color:var(--fg);text-align:left}
+label.f{margin:0 0 4px}
+.sep{border-top:1px solid var(--line);margin:14px 0 0;padding-top:14px}
+.hint{color:var(--mut);font-size:13px}
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px}
+#presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
+#presets button{font-weight:500;font-size:14px}
+svg{width:100%;height:120px;display:block}
+#total{margin-top:8px}
+.blk{--k:var(--easy);padding:0;overflow:hidden;border-color:color-mix(in srgb,var(--k) 45%,var(--line))}
+.blk.warm{--k:var(--warm)}.blk.int{--k:var(--int)}.blk.cool{--k:var(--cool)}
+.bhead{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;padding:8px 14px;background:color-mix(in srgb,var(--k) 16%,var(--card));border-bottom:3px solid var(--k)}
+.bhead b{display:block;font-size:15px}
+.bhead{width:100%;text-align:left;border-width:0 0 0 6px;border-style:solid;border-color:var(--k);border-radius:0;font-weight:400;min-height:58px}
+.bhead span{min-width:0}
+.bhead small{display:block;color:var(--mut);font-size:13px;overflow-wrap:anywhere}
+.bhead i{font-style:normal;color:var(--mut)}
+.blk{margin-bottom:8px}
+.blk.open .bhead{border-bottom:2px solid var(--k)}
+.reps{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.reps>span{margin-right:auto;font-weight:600;font-size:14px}
+.reps input{width:64px}.reps button{width:48px}
+.wide{width:100%}
+#chart{cursor:pointer}
+#pick{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--soft);font-weight:600}
+#pick b{display:block;font-size:22px}
+#pick:empty{display:none}
+.bbody{padding:10px}
+.step{--c:var(--k);background:var(--soft);border-left:5px solid var(--c);border-radius:10px;padding:10px;margin-bottom:8px}
+.step.work{--c:var(--work)}.step.rec{--c:var(--rec)}
+.shead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.shead b,button.role{color:var(--c);font-size:14px;font-weight:700}
+button.role{min-height:34px;padding:2px 12px;border-color:var(--c);border-radius:99px;background:transparent}
+.shead .hint{margin-left:auto;text-align:right}
+.shead button.ico{min-width:40px;min-height:34px;padding:0}
+.lab{display:block;color:var(--mut);font-size:12px;margin:8px 0 4px}
+.stepper{display:grid;grid-template-columns:62px minmax(0,1fr) 62px;gap:6px;align-items:center}
+.stepper>button{padding:0;font-size:14px;background:var(--card)}
+.pair{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;color:var(--mut);font-size:14px}
+.pair input{flex:1;width:0;min-width:0;max-width:96px;padding:8px 2px;color:var(--fg);font-size:17px;font-weight:600}
+.bfoot{display:flex;gap:6px;flex-wrap:wrap}
+.bfoot button{min-width:44px;background:transparent}
+.add{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#send,#fit{flex:1}
+#msg{white-space:pre-wrap;margin-top:10px}
+.bad{color:var(--bad)}.good{color:var(--good)}.warn{color:var(--warn)}
+.item{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.item span:first-child{min-width:0;overflow-wrap:anywhere}
+.item small{display:block;color:var(--mut)}
+pre{white-space:pre-wrap;font-size:12px;background:var(--bg);padding:10px;border-radius:10px}
+#bar{display:flex;justify-content:center;gap:16px;align-items:center;position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+#bar .hint{font-size:15px}
+.quick.two{grid-template-columns:1fr 1fr;margin-bottom:6px}.quick.two button{min-height:34px;padding:2px}
+.blk.easy.work{--k:var(--work)}.blk.easy.rec{--k:var(--rec)}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Lauf-Workout-Builder</h1><button id="theme"></button></header>
+
+<details class="card" id="settings">
+<summary>Einstellungen</summary>
+<div class="sep">
+<label class="f" for="key">API-Schlüssel von intervals.icu (Settings → Developer Settings)</label>
+<input type="password" id="key" autocomplete="off">
+<div class="fields">
+<label>Schwellenpace (min/km)<input type="text" id="tp" placeholder="z. B. 5:00" inputmode="numeric"></label>
+<label>Schwellen-HF (LTHR)<input type="number" id="lthr"></label>
+</div>
+<button id="load">Werte aus intervals.icu holen</button>
+<div id="setmsg" role="status"></div>
+<p class="hint">Einmalig: In intervals.icu unter Settings Garmin verbinden, „Upload planned workouts“ aktivieren und bei den Lauf-Einstellungen die Schwellenpace (Threshold Pace) eintragen. Ohne sie können Pace-Ziele auf der Uhr fehlen. Der Schlüssel bleibt in diesem Browser.</p>
+<p class="hint"><b>Schwellenpace und LTHR testen:</b> 15 Minuten einlaufen, dann 30 Minuten so schnell wie gleichmäßig möglich. Die Durchschnittspace ist ungefähr deine Schwellenpace, der Durchschnittspuls der letzten 20 Minuten deine LTHR. Bei Herz-Kreislauf-Problemen, Beschwerden oder längerer Pause vorher ärztlich abklären.</p>
+</div>
+</details>
+<p class="warn" id="need"></p>
+
+<h2><i>1</i>Workout</h2>
+<div class="card">
+<label class="f" for="name">Name</label>
+<input type="text" id="name">
+<p style="margin:10px 0 0"><label><input type="checkbox" id="indoor"> Laufband</label></p>
+<div class="sep"><h3>Vorlage</h3><div id="presets"></div></div>
+</div>
+
+<h2><i>2</i>Anpassen</h2>
+<div class="card">
+<h3>Ziel für das ganze Workout</h3>
+<div class="quick" id="crit"><button data-c="pace">Pace</button><button data-c="hr">Herzfrequenz</button></div>
+<p class="hint">Abschnitte bis 90 Sekunden bleiben bei „Herzfrequenz“ ohne Vorgabe, weil der Puls zu träge reagiert.</p>
+<div class="sep"><h3>Tagesform</h3>
+<div class="quick"><button id="formDown">erschöpft</button><button id="formZero">normal</button><button id="formUp">erholt</button></div>
+<p class="hint">Erschöpft: 15 s/km langsamer, Puls −5. Erholt: 5 s/km schneller, Puls +2. Ein-, Auslaufen und Pausen bleiben gleich.</p></div>
+<div class="sep"><h3>Steigerung</h3>
+<button class="wide" id="next">Nächste Stufe erzeugen</button>
+<p class="hint">Kurze Intervalle bekommen mehr Wiederholungen, lange (ab 10 min oder 2 km) werden länger. Die Zielwerte bleiben gleich.</p>
+<div id="nextmsg" role="status"></div></div>
+<div class="sep"><h3>Wenig Zeit?</h3>
+<div class="quick" id="times"><button data-min="full">voll</button><button data-min="30">30 min</button><button data-min="45">45 min</button><button data-min="60">60 min</button><button data-min="0">Andere …</button></div>
+<div id="fitmsg" role="status"></div></div>
+</div>
+
+<h2><i>3</i>Ablauf<button class="right" id="undo" disabled>↶ Rückgängig</button></h2>
+<div class="card"><div id="chart"></div><div id="pick" role="status"></div><div id="total" class="hint"></div><div class="hint">Abschnitt in der Grafik antippen, um die Werte zu sehen.</div></div>
+<div id="blocks"></div>
+<div class="add"><button id="addInt" class="pri">+ Intervallblock</button><button id="addStep">+ Einzelschritt</button></div>
+
+<h2><i>4</i>An Garmin senden</h2>
+<div class="card" id="sendcard">
+<label class="f" for="date">Datum</label>
+<input type="date" id="date">
+<div class="row" style="margin-top:10px"><button class="pri" id="send">Senden</button><button id="fit">FIT-Datei speichern</button></div>
+<div id="msg" role="status"></div>
+</div>
+
+<h2><i>5</i>Meine Workouts</h2>
+<div class="card">
+<div class="quick"><button id="save">Speichern</button><button id="exp">Sichern (Datei)</button><button id="impBtn">Laden (Datei)</button></div><input type="file" id="imp" accept=".json" hidden>
+<div id="lib" style="margin-top:12px"></div>
+</div>
+
+<details class="card"><summary>Text, der an intervals.icu geht</summary><pre id="preview"></pre></details>
+</main>
+<div id="bar"><span id="barTotal" class="hint"></span><button class="pri" id="barSend">An Garmin senden</button></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+/* ---------- Pace: intern Sekunden je km ---------- */
+const mmss=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+// "4:15", "4.15", "415" oder "4" -> 255 / 240
+function parsePace(t){
+ t=String(t).trim();if(!t)return'';
+ let m=t.match(/^(\d{1,2})[:.,](\d{1,2})$/)||t.match(/^(\d{1,2})(\d{2})$/);
+ if(m)return Number(m[2])<60?m[1]*60+Number(m[2]):NaN;
+ return/^\d{1,2}$/.test(t)?t*60:NaN;
+}
+
+/* ---------- Modell ----------
+   Schritt: by 'time'|'dist', sec, m (Meter), type 'pace'|'hr'|'open' ('pct' nur in Vorlagen: % des Schwellentempos) */
+const T=(sec,lo,hi)=>({by:'time',sec,m:1000,type:'pct',lo,hi});
+const D=(m,lo,hi)=>({by:'dist',sec:300,m,type:'pct',lo,hi});
+// Trabpause ohne Zielvorgabe (Zeit bzw. Strecke)
+const J=sec=>({by:'time',sec,m:400,type:'open',lo:'',hi:''});
+const R=m=>({by:'dist',sec:120,m,type:'open',lo:'',hi:''});
+const single=(kind,s)=>({kind,steps:[s]});
+const interval=(reps,on,off)=>({kind:'int',reps,steps:[on,off]});
+const wu=(m=15)=>single('warm',T(m*60,70,80));
+const cd=(m=10)=>single('cool',T(m*60,65,78));
+const PRESETS={
+ '6×1000 m':[wu(),interval(6,D(1000,101,105),J(120)),cd()],
+ '10×400 m':[wu(),interval(10,D(400,108,113),R(200)),cd()],
+ '5×3 min VO2max':[wu(),interval(5,T(180,105,110),J(120)),cd()],
+ 'Schwelle 3×2 km':[wu(),interval(3,D(2000,97,100),J(180)),cd()],
+ '30/30':[wu(),interval(10,T(30,112,120),J(30)),single('easy',T(180,65,75)),interval(10,T(30,112,120),J(30)),cd()],
+ 'Pyramide':[wu(),...[400,800,1200,800,400].flatMap(m=>[single('easy',D(m,103,107)),single('easy',J(120))]),cd()],
+ 'Tempodauerlauf':[wu(),single('easy',T(1500,90,95)),cd()],
+ 'Lockerer Lauf 45 min':[single('easy',T(2700,72,80))],
+ 'Langer Lauf 18 km':[single('easy',D(18000,72,80))],
+ 'Leer':[]
+};
+// Pyramide: die harten Stücke als Belastung, die Pausen als Erholung kennzeichnen
+PRESETS['Pyramide'].forEach(b=>{if(b.kind==='easy')b.steps[0].r=b.steps[0].by==='dist'?'work':'rec'});
+PRESETS['Tempodauerlauf'][1].steps[0].r='work';
+
+// Alte Rad-Daten nur für den API-Schlüssel übernehmen (gleiche GitHub-Pages-Adresse)
+const bikeKey=i=>store.get('wb.profiles',null)?.list?.[i]?.key||'';
+const P=store.get('lb.profiles',null)||{list:[{key:bikeKey(0),tp:'',lthr:'',crit:'pace'}]};
+P.active=P.active||0;
+let cfg=P.list[P.active],cur;
+const saveP=()=>store.set('lb.profiles',P);
+const curKey=()=>'lb.current.'+P.active;
+const roleOf=(b,s,i)=>s.r||(b.kind==='int'?(i?'rec':'work'):b.kind);
+const KIND={warm:'Einlaufen',int:'Intervalle',easy:'Lauf',cool:'Auslaufen'};
+const NAMES={warm:'Einlaufen',cool:'Auslaufen',easy:'Lauf',work:'Belastung',rec:'Erholung'};
+const UNITS={pace:'Pace (min/km)',hr:'Herzfrequenz (bpm)',open:'ohne Vorgabe'};
+
+const tpv=()=>Number(parsePace(cfg.tp))||0;
+const lthr=()=>Number(cfg.lthr)||0;
+const range=s=>{const a=Number(s.lo),b=s.hi===''?a:Number(s.hi);return[Math.min(a,b),Math.max(a,b)]};
+
+/* ---------- Umrechnung Pace / Puls (Näherung) ---------- */
+// Stützpunkte: % Schwellentempo -> % LTHR
+const HRMAP=[[0,55],[65,76],[75,83],[85,90],[90,94],[100,101],[105,104],[115,108],[140,112]];
+const lerp=(x,i,o)=>{let k=1;while(k<HRMAP.length-1&&x>HRMAP[k][i])k++;const a=HRMAP[k-1],b=HRMAP[k];return a[o]+(x-a[i])/(b[i]-a[i])*(b[o]-a[o])};
+const paceOf=pct=>Math.round(tpv()/(pct/100)/5)*5;
+const hrOf=pct=>Math.round(lerp(pct,0,1)*lthr()/100);
+// Intensität als [% von, % bis] des Schwellentempos
+function asPct(s){
+ if(s.from)return s.from;
+ if(s.type==='pct')return range(s);
+ if(s.type==='pace'&&tpv()){const[a,b]=range(s);return a>0?[tpv()/b*100,tpv()/a*100]:null}
+ if(s.type==='hr'&&lthr()){const[a,b]=range(s);return[a,b].map(v=>lerp(v/lthr()*100,1,0))}
+ return null;
+}
+// Dauer und Strecke schätzen
+function paceEst(s){
+ if(s.type==='pace'){const[a,b]=range(s);if(a>0)return(a+b)/2}
+ const q=asPct(s),base=tpv()||300;
+ if(q)return base/(Math.max(30,(q[0]+q[1])/2)/100);
+ return base/(s.r==='rec'?.65:.8);
+}
+const secOf=s=>s.by==='dist'?Math.round(s.m/1000*paceEst(s)):s.sec;
+const metersOf=s=>s.by==='dist'?s.m:s.sec/paceEst(s)*1000;
+
+function convertStep(s,role,mode){
+ if(s.type===mode)return;
+ const q=asPct(s);if(!q)return;
+ if(mode==='pace'){
+  if(!tpv()){s.type='open';s.lo=s.hi='';s.from=q;return}
+  s.from=q;s.type='pace';s.lo=paceOf(q[1]);s.hi=paceOf(q[0]);return;
+ }
+ const short=s.by==='dist'?s.m/1000*paceEst(s)<=90:s.sec<=90;
+ if(!lthr()||short){s.from=q;s.type='open';s.lo=s.hi='';return}
+ s.from=q;s.type='hr';[s.lo,s.hi]=q.map(hrOf);s.lo=Math.min(s.lo,s.hi-6);
+}
+function convert(blocks,mode){
+ const out=clone(blocks);
+ for(const b of out)b.steps.forEach((s,i)=>{if(s.type==='open'&&!s.from)return;convertStep(s,roleOf(b,s,i),mode)});
+ return out;
+}
+// Vorlagenwerte und zuvor nicht berechenbare Ziele nachholen, sobald Werte da sind
+function fill(blocks){
+ for(const b of blocks)b.steps.forEach((s,i)=>{if(s.type==='pct'||(s.type==='open'&&s.from))convertStep(s,roleOf(b,s,i),cfg.crit)});
+ return blocks;
+}
+// Zielwerte auf die Schwellenwerte dieses Profils umrechnen (gleiche Intensität)
+function retarget(){
+ const r=cur.ref||{},tp=tpv(),l=lthr();
+ for(const blocks of[cur.blocks,cur.full||[]])for(const b of blocks)for(const s of b.steps){
+  const f=s.type==='pace'&&tp&&r.tp?v=>Math.round(v*tp/r.tp/5)*5:s.type==='hr'&&l&&r.l?v=>Math.round(v*l/r.l):null;
+  if(f){s.lo=f(s.lo);if(s.hi!=='')s.hi=f(s.hi)}
+ }
+ cur.ref={tp:tp||r.tp||0,l:l||r.l||0};
+ fill(cur.blocks);if(cur.full)fill(cur.full);
+}
+
+/* ---------- Tagesform ---------- */
+function adj(s,role){
+ const f=cur.form||0;
+ if(!f||s.type==='open'||(role!=='work'&&role!=='easy'))return s;
+ const d=s.type==='pace'?(f<0?15:-5):(f<0?-5:2),o={...s,lo:s.lo+d};
+ if(s.hi!=='')o.hi=s.hi+d;
+ return o;
+}
+// Vor dem Auslaufen entfällt die Pause nach dem letzten Intervall
+const lastRound=(b,next)=>{if(b.kind!=='int'||!next||next.kind!=='cool')return null;
+ let n=b.steps.length;while(n>0&&roleOf(b,b.steps[n-1],n-1)==='rec')n--;
+ return n>0&&n<b.steps.length?b.steps.slice(0,n):null};
+const outBlocks=(B=cur.blocks)=>B.flatMap((b,i)=>{const last=lastRound(b,B[i+1]);if(!last||!(b.reps>=1))return[b];
+ return[...(b.reps>1?[{...b,reps:b.reps-1}]:[]),{...b,reps:1,steps:last}]});
+const flat=()=>outBlocks().flatMap(b=>Array.from({length:b.kind==='int'?b.reps||0:1},()=>b.steps.map((s,i)=>({...adj(s,roleOf(b,s,i)),role:roleOf(b,s,i)}))).flat());
+const fmtDur=t=>{t=Math.round(t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return(h?h+'h':'')+(m?m+'m':'')+(s?s+'s':'')||'0s'};
+const fmtDist=m=>m<1000?Math.round(m)+' m':(Math.round(m/100)/10).toString().replace('.',',')+' km';
+const lenText=s=>s.by==='dist'?fmtDist(s.m):fmtDur(s.sec);
+function targetShort(s){
+ if(s.type==='open')return'frei';
+ const[a,b]=range(s),v=s.type==='pace'?mmss:String;
+ return(a===b?v(a):v(a)+'–'+v(b))+(s.type==='pace'?' /km':' bpm');
+}
+
+function problems(){
+ const p=[];
+ if(!cur.blocks.length)p.push('Das Workout ist leer.');
+ for(const b of cur.blocks){
+  if(b.kind==='int'&&!(Number.isInteger(b.reps)&&b.reps>=1&&b.reps<=100))p.push('Wiederholungen: ganze Zahl von 1 bis 100.');
+  for(const s of b.steps){
+   if(!((s.by==='dist'?s.m:s.sec)>0))p.push('Jeder Schritt braucht eine Dauer oder Strecke.');
+   if(s.type==='pct'){p.push('Bitte Schwellenpace bzw. LTHR in den Einstellungen eintragen.');continue}
+   if(s.type==='open')continue;
+   const[min,max]=s.type==='pace'?[120,900]:[40,250];
+   if([s.lo,...(s.hi===''?[]:[s.hi])].some(v=>!(v>=min&&v<=max)))p.push(s.type==='pace'?'Pace fehlt oder ist ungültig (2:00 bis 15:00 min/km).':'Puls fehlt oder ist ungültig (40 bis 250 bpm).');
+  }
+ }
+ return[...new Set(p)];
+}
+
+/* ---------- intervals.icu-Text ---------- */
+function targetText(s){
+ if(s.type==='pace'){const[a,b]=range(s);return(a===b?mmss(a):mmss(b)+'-'+mmss(a))+'/km Pace'}
+ if(s.type==='hr'){const[a,b]=range(s),l=lthr();if(!l)return a+'-'+b+' bpm?';const x=Math.round(a/l*100),y=Math.round(b/l*100);return(x===y?x:x+'-'+y)+'% LTHR'}
+ return'';
+}
+const durText=s=>s.by==='dist'?(s.m/1000)+'km':fmtDur(s.sec);
+function toText(){
+ return outBlocks().map(b=>{
+  const lines=b.steps.map((s,i)=>{
+   const role=roleOf(b,s,i),x=adj(s,role),cue=x.type==='open'?(role==='work'?'Hart ':role==='rec'?'Locker ':''):'';
+   return`- ${cue}${durText(x)} ${targetText(x)}`.trimEnd()});
+  const head=b.kind==='int'?(b.reps>1?`${b.reps}x`:''):{warm:'Warmup',cool:'Cooldown',easy:''}[b.kind];
+  return(head?head+'\n':'')+lines.join('\n');
+ }).join('\n\n');
+}
+
+/* ---------- FIT ---------- */
+function fitBytes(){
+ const d=[];
+ const TY={enum:[0x00,1],u16:[0x84,2],u32:[0x86,4],u32z:[0x8C,4],str:[0x07,0]};
+ const enc=new TextEncoder();
+ function strBytes(s,n){const o=new Uint8Array(n);let i=0;for(const ch of s){const c=enc.encode(ch);if(i+c.length>n-1)break;o.set(c,i);i+=c.length}return[...o]}
+ function msg(local,global,fields){
+  d.push(0x40|local,0,0,global&255,global>>8,fields.length);
+  for(const[num,t,,len]of fields)d.push(num,len||TY[t][1],TY[t][0]);
+  d.push(local);
+  for(const[,t,v,len]of fields){
+   if(t==='str')d.push(...strBytes(v,len));
+   else for(let i=0;i<TY[t][1];i++)d.push(Math.floor(v/256**i)%256);
+  }
+ }
+ const now=Math.floor(Date.now()/1000)-631065600;
+ msg(0,0,[[0,'enum',5],[1,'u16',255],[2,'u16',1],[3,'u32z',now||1],[4,'u32',now]]);
+ const steps=[],INT={warm:2,cool:3,easy:0,work:0,rec:1};
+ for(const b of outBlocks()){
+  const start=steps.length;
+  b.steps.forEach((orig,i)=>{
+   const role=roleOf(b,orig,i),s=adj(orig,role);
+   let tt=2,lo=0,hi=0;
+   if(s.type!=='open'){
+    let[a,z]=range(s);
+    // Einzelwert: kleines Fenster, sonst warnt die Uhr ständig
+    if(a===z){const m=s.type==='pace'?5:3;a-=m;z+=m}
+    if(s.type==='hr'){tt=1;lo=Math.round(a)+100;hi=Math.round(z)+100}
+    else{tt=0;lo=Math.round(1e6/z);hi=Math.round(1e6/a)} // mm/s
+   }
+   steps.push({name:{warm:'Einlaufen',cool:'Auslaufen',easy:'',work:'Intervall',rec:'Erholung'}[role],dt:s.by==='dist'?1:0,dv:s.by==='dist'?Math.round(s.m*100):s.sec*1000,tt,tv:0,lo,hi,int:INT[role]});
+  });
+  if(b.kind==='int'&&b.reps>1)steps.push({name:'',dt:6,dv:start,tt:2,tv:b.reps,lo:0,hi:0,int:0});
+ }
+ msg(1,26,[[4,'enum',1],[6,'u16',steps.length],[8,'str',cur.name||'Workout',40]]);
+ steps.forEach((s,i)=>msg(2,27,[[254,'u16',i],[0,'str',s.name,32],[1,'enum',s.dt],[2,'u32',s.dv],[3,'enum',s.tt],[4,'u32',s.tv],[5,'u32',s.lo],[6,'u32',s.hi],[7,'enum',s.int]]));
+ const crc=a=>{const t=[0,0xCC01,0xD801,0x1400,0xF001,0x3C00,0x2800,0xE401,0xA001,0x6C00,0x7800,0xB401,0x5000,0x9C01,0x8801,0x4400];let c=0;for(const x of a)for(const n of[x&15,x>>4]){const q=t[c&15];c=((c>>4)&0x0FFF)^q^t[n]}return c};
+ const head=[14,0x10,2132&255,2132>>8,d.length&255,(d.length>>8)&255,(d.length>>16)&255,(d.length>>>24)&255,0x2E,0x46,0x49,0x54];
+ const hc=crc(head);head.push(hc&255,hc>>8);
+ const all=head.concat(d),fc=crc(all);all.push(fc&255,fc>>8);
+ return new Uint8Array(all);
+}
+
+/* ---------- Oberfläche ---------- */
+function stepHTML(b,bi,s,si){
+ const role=roleOf(b,s,si),int=b.kind==='int',label=int?NAMES[role]:KIND[b.kind];
+ const at=`data-b="${bi}" data-s="${si}"`;
+ const inp=(f,v,l,extra='type="number" min="0" inputmode="decimal"')=>`<input ${extra} ${at} data-f="${f}" value="${esc(v)}" aria-label="${label} ${l}">`;
+ const btn=(act,d,text)=>`<button data-act="${act}" data-d="${d}" ${at}>${text}</button>`;
+ let len;
+ if(s.by==='dist'){const d=s.m>=3000?1000:100,t=d<1000?d+' m':'1 km';
+  len=`<div class="stepper">${btn('dist',-d,'−'+t)}<span class="pair">${inp('m',s.m,'Meter')}m</span>${btn('dist',d,'+'+t)}</div>`}
+ else{const d=s.sec>=600?300:30,t=d<60?d+' s':d/60+' min';
+  len=`<div class="stepper">${btn('time',-d,'−'+t)}<span class="pair">${inp('min',Math.floor(s.sec/60),'Minuten')}min${inp('s',s.sec%60,'Sekunden','type="number" min="0" max="59" inputmode="numeric"')}s</span>${btn('time',d,'+'+t)}</div>`}
+ let target='';
+ if(s.type==='pace'){const txt='type="text" inputmode="numeric"';
+  target=`<div class="stepper" style="margin-top:6px">${btn('val',-5,'−5 s')}<span class="pair">${inp('lo',s.lo===''?'':mmss(s.lo),'Pace von',txt)}–${inp('hi',s.hi===''?'':mmss(s.hi),'Pace bis',txt+' placeholder="bis"')}</span>${btn('val',5,'+5 s')}</div>`}
+ if(s.type==='hr')target=`<div class="stepper" style="margin-top:6px">${btn('val',-5,'−5')}<span class="pair">${inp('lo',s.lo,'Puls von')}–${inp('hi',s.hi,'Puls bis','type="number" min="0" placeholder="bis"')}</span>${btn('val',5,'+5')}</div>`;
+ return`<div class="step ${int||s.r?role:''}">
+ <div class="shead">${int?`<button class="role" data-act="role" ${at} title="Belastung oder Erholung">${label}</button>`:`<b>${label}</b>`}<span class="hint" id="h${bi}-${si}"></span>${int&&b.steps.length>1?`<button class="ico" data-act="rmstep" ${at} aria-label="Schritt entfernen">✕</button>`:''}</div>
+ <div class="quick two" role="group" aria-label="Länge nach">${['time','dist'].map(k=>`<button data-act="by" data-d="${k}" ${at} class="${s.by===k?'on':''}" aria-pressed="${s.by===k}">${k==='time'?'Zeit':'Strecke'}</button>`).join('')}</div>
+ ${len}
+ <span class="lab">Ziel</span>
+ <select ${at} data-f="type" aria-label="${label} Vorgabe">${Object.entries(UNITS).map(([k,v])=>`<option value="${k}"${k===s.type?' selected':''}>${v}</option>`).join('')}</select>
+ ${target}
+ </div>`;
+}
+let open=[];
+function summary(b){
+ const parts=b.steps.map((o,i)=>{const s=adj(o,roleOf(b,o,i));return lenText(s)+' '+targetShort(s)});
+ return b.kind==='int'?`${b.reps} × (${parts.join(' · ')})`:parts.join(' · ');
+}
+function render(){
+ $('name').value=cur.name;$('indoor').checked=!!cur.indoor;
+ $('blocks').innerHTML=cur.blocks.map((b,bi)=>{
+  const bt=(act,t,l)=>`<button data-act="${act}" data-b="${bi}" aria-label="${l}" title="${l}">${t}</button>`;
+  const o=open.includes(bi),r=b.steps[0].r;
+  return`<div class="card blk ${b.kind}${b.kind==='easy'&&r?' '+r:''}${o?' open':''}">
+  <button class="bhead" data-act="toggle" data-b="${bi}" aria-expanded="${o}"><span><b>${b.kind==='easy'&&r?NAMES[r]:KIND[b.kind]}</b><small id="sum${bi}"></small></span><i aria-hidden="true">${o?'▴':'▾'}</i></button>
+  <div class="bbody"${o?'':' hidden'}>${b.kind==='int'?`<div class="reps"><span>Wiederholungen</span>${bt('minus','−','weniger')}<input type="number" min="1" max="100" data-b="${bi}" data-f="reps" value="${b.reps}" aria-label="Wiederholungen">${bt('plus','+','mehr')}</div>`:''}${b.steps.map((s,si)=>stepHTML(b,bi,s,si)).join('')}${lastRound(b,cur.blocks[bi+1])?'<p class="hint" style="margin:0 0 10px">Nach dem letzten Intervall folgt ohne Pause das Auslaufen.</p>':''}
+  <div class="bfoot">${b.kind==='int'?`<button data-act="addstep" data-b="${bi}">+ Schritt</button>`:''}<span class="right row">${bt('up','↑','nach oben')}${bt('down','↓','nach unten')}${bt('copy','⧉','duplizieren')}${bt('del','✕','Block löschen')}</span></div></div></div>`}).join('');
+ update();
+}
+function intensity(s){
+ const q=asPct(s);
+ if(q)return(q[0]+q[1])/200;
+ return s.role==='work'?1.05:s.role==='rec'?.62:.75;
+}
+const hist=[];let last='',lastKey='',lastAt=0;
+function track(){
+ const now=JSON.stringify(cur);if(now===last)return;
+ const el=document.activeElement,key=el&&el.tagName==='INPUT'?el.id+el.dataset.b+el.dataset.s+el.dataset.f:'';
+ if(!(key&&key===lastKey&&Date.now()-lastAt<1500)){hist.push(last);if(hist.length>50)hist.shift()}
+ last=now;lastKey=key;lastAt=Date.now();$('undo').disabled=!hist.length;
+ store.set(curKey(),cur);
+}
+$('undo').onclick=()=>{if(!hist.length)return;cur=JSON.parse(hist.pop());retarget();last=JSON.stringify(cur);lastKey='';store.set(curKey(),cur);$('undo').disabled=!hist.length;say('');render()};
+let picked=null;
+function showPick(all){
+ const s=picked!==null?all[picked]:null;
+ [...$('chart').querySelectorAll('rect')].forEach((el,n)=>el.setAttribute('opacity',!s||n===picked?1:.4));
+ $('pick').textContent='';if(!s)return;
+ const same=all.map((x,n)=>x.role===s.role?n:-1).filter(n=>n>=0);
+ $('pick').textContent=`${NAMES[s.role]}${same.length>1?` ${same.indexOf(picked)+1} von ${same.length}`:''} · ${lenText(s)}`;
+ const big=document.createElement('b');
+ big.textContent=s.type==='open'?(s.role==='work'?'nach Gefühl: hart':'ohne Vorgabe'):targetShort(s);
+ // Bei Strecke mit Pace-Ziel: Richtzeit für die Bahn
+ if(s.by==='dist'&&s.type==='pace')big.textContent+=` · ≈ ${mmss(secOf(s))} min`;
+ $('pick').append(big);
+}
+$('chart').onclick=e=>{
+ const all=flat();if(!all.length)return;
+ const box=$('chart').getBoundingClientRect(),at=(e.clientX-box.left)/box.width*all.reduce((a,s)=>a+secOf(s),0);
+ let t=0,n=all.findIndex(s=>(t+=secOf(s))>at);if(n<0)n=all.length-1;
+ picked=picked===n?null:n;showPick(all);
+};
+function mark(){
+ const f=cur.form||0,on=(el,v)=>{el.classList.toggle('on',v);el.setAttribute('aria-pressed',v)};
+ on($('formDown'),f<0);on($('formZero'),!f);on($('formUp'),f>0);
+ const types=new Set(cur.blocks.flatMap(b=>b.steps.map(s=>s.type)));types.delete('open');
+ for(const b of $('crit').children)on(b,types.size===1&&types.has(b.dataset.c));
+ const l=cur.limit,custom=!!l&&![30,45,60].includes(l);
+ for(const b of $('times').children){const m=b.dataset.min;on(b,m==='full'?!l:m==='0'?custom:Number(m)===l);if(m==='0')b.textContent=custom?l+' min':'Andere …'}
+}
+const unlimit=()=>{delete cur.full;delete cur.limit;say('','','fitmsg');say('','','nextmsg')};
+function update(){
+ cur.blocks.forEach((b,bi)=>b.steps.forEach((s,si)=>{
+  const role=roleOf(b,s,si),x=adj(s,role),h=[];
+  if(x.type!=='open'){
+   if(x!==s)h.push('heute '+targetShort(x));
+   const q=asPct(x);
+   if(q&&x.type==='hr'&&tpv())h.push('≈ '+mmss(paceOf(q[1]))+'–'+mmss(paceOf(q[0]))+' /km');
+   if(q&&x.type==='pace'&&lthr()&&secOf(x)>90)h.push('≈ '+q.map(hrOf).join('–')+' bpm');
+  }else if(role==='work')h.push('nach Gefühl: hart');
+  const el=$(`h${bi}-${si}`);if(el)el.textContent=h.join(' · ');
+ }));
+ cur.blocks.forEach((b,i)=>{const el=$('sum'+i);if(el)el.textContent=summary(b)});
+ const all=flat(),tot=all.reduce((a,s)=>a+secOf(s),0),dist=all.reduce((a,s)=>a+metersOf(s),0);let x=0;
+ $('chart').innerHTML=tot?`<svg viewBox="0 0 1000 120" preserveAspectRatio="none" role="img" aria-label="Verlauf des Workouts">${all.map(s=>{const w=secOf(s)/tot*1000,i=intensity(s),h=Math.max(8,Math.min(1,Math.max(0,i-.4)/.8)*118),c=i<.72?'#8fb8de':i<.84?'#4caf7a':i<.95?'#e3b23c':i<1.02?'#e8772e':'#d64545';const r=`<rect x="${x}" y="${120-h}" width="${Math.max(w-1,.8)}" height="${h}" fill="${c}"/>`;x+=w;return r}).join('')}</svg>`:'';
+ if(picked>=all.length)picked=null;
+ showPick(all);
+ const work=all.filter(s=>s.role==='work'),est=all.some(s=>s.by==='dist')?'≈ ':'';
+ const total=tot?`Gesamt ${est}${fmtDur(tot)} · ≈ ${fmtDist(dist)}`:'Gesamt 0s';
+ $('total').textContent=total+(work.length?` · davon Belastung ${fmtDur(work.reduce((a,s)=>a+secOf(s),0))} / ${fmtDist(work.reduce((a,s)=>a+metersOf(s),0))}`:'');
+ $('barTotal').textContent=total;
+ mark();
+ const miss=[!tpv()&&'Schwellenpace',!lthr()&&'LTHR'].filter(Boolean);
+ $('need').textContent=miss.length?'Bitte in den Einstellungen eintragen: '+miss.join(', ')+'. Erst dann haben die Vorlagen alle Zielwerte.':'';
+ $('preview').textContent=toText();
+ track();
+}
+function say(t,c='',id='msg'){$(id).textContent=t;$(id).className=c}
+
+$('blocks').addEventListener('input',e=>{
+ const t=e.target,f=t.dataset.f;if(!f)return;const b=cur.blocks[t.dataset.b];
+ if(f==='reps'){unlimit();b.reps=Number(t.value)}
+ else{const s=b.steps[t.dataset.s];
+  if(f==='type'){unlimit();const v=t.value;
+   if(v==='open'){s.from=asPct(s)||undefined;s.type='open';s.lo=s.hi=''}
+   else{const q=asPct(s)||(roleOf(b,s,+t.dataset.s)==='work'?[100,105]:[70,80]);delete s.from;s.type=v;
+    if(v==='pace'){const base=tpv()||300;[s.lo,s.hi]=[q[1],q[0]].map(p=>Math.round(base/(p/100)/5)*5)}
+    else{const l=lthr()||165;[s.lo,s.hi]=q.map(p=>Math.round(lerp(p,0,1)*l/100))}}
+   render();return}
+  if(s.type==='pace'&&(f==='lo'||f==='hi')){
+   // Pace erst nach fertiger Eingabe übernehmen (change)
+   return;
+  }
+  unlimit();
+  if(f==='min')s.sec=Math.max(0,Math.round(Number(t.value)))*60+s.sec%60;
+  else if(f==='s')s.sec=Math.floor(s.sec/60)*60+Math.max(0,Math.round(Number(t.value)));
+  else if(f==='m')s.m=Math.max(0,Math.round(Number(t.value)));
+  else{s[f]=t.value===''?'':Number(t.value);delete s.from}
+ }
+ say('');update();
+});
+$('blocks').addEventListener('change',e=>{
+ const t=e.target,f=t.dataset.f;if(f!=='lo'&&f!=='hi')return;
+ const s=cur.blocks[t.dataset.b].steps[t.dataset.s];if(s.type!=='pace')return;
+ const v=parsePace(t.value);
+ if(Number.isNaN(v)){t.value=s[f]===''?'':mmss(s[f]);return say('Pace bitte als min:s eingeben, z. B. 4:15.','bad')}
+ unlimit();s[f]=v;delete s.from;t.value=v===''?'':mmss(v);say('');update();
+});
+$('blocks').addEventListener('click',e=>{
+ const t=e.target.closest('[data-act]');if(!t)return;const i=Number(t.dataset.b),a=t.dataset.act,B=cur.blocks;
+ if(a==='toggle'){open=open.includes(i)?open.filter(x=>x!==i):[...open,i];render();document.querySelector(`[data-act=toggle][data-b="${i}"]`).focus({preventScroll:true});return}
+ const si=Number(t.dataset.s);
+ if(a==='by'){const s=B[i].steps[si],k=t.dataset.d;if(s.by===k)return;
+  // Länge beim Umschalten umrechnen, gerundet
+  if(k==='dist')s.m=Math.max(100,Math.round(metersOf(s)/100)*100);else s.sec=Math.max(10,Math.round(secOf(s)/30)*30);
+  unlimit();s.by=k;say('');render();return}
+ unlimit();
+ if(a==='del')open=open.filter(x=>x!==i).map(x=>x>i?x-1:x);
+ if(a==='copy')open=[...open.map(x=>x>i?x+1:x),i+1];
+ if((a==='up'&&i>0)||(a==='down'&&i<B.length-1)){const j=a==='up'?i-1:i+1;open=open.map(x=>x===i?j:x===j?i:x)}
+ if(a==='role')B[i].steps[si].r=roleOf(B[i],B[i].steps[si],si)==='work'?'rec':'work';
+ if(a==='rmstep'){B[i].steps.forEach((s,n)=>s.r=roleOf(B[i],s,n));B[i].steps.splice(si,1)}
+ if(a==='addstep'){const st=B[i].steps;st.forEach((s,n)=>s.r=roleOf(B[i],s,n));const prev=st[st.length-1];st.push({...clone(prev),r:prev.r==='work'?'rec':'work'})}
+ if(a==='time'){const s=B[i].steps[si];s.sec=Math.max(10,s.sec+Number(t.dataset.d))}
+ if(a==='dist'){const s=B[i].steps[si];s.m=Math.max(100,s.m+Number(t.dataset.d))}
+ if(a==='val'){const s=B[i].steps[si],d=Number(t.dataset.d);delete s.from;
+  s.lo=s.lo===''?(s.type==='pace'?tpv()||300:lthr()||150):Math.max(1,s.lo+d);if(s.hi!=='')s.hi=Math.max(1,s.hi+d)}
+ if(a==='plus')B[i].reps=Math.min(100,(B[i].reps||0)+1);
+ if(a==='minus')B[i].reps=Math.max(1,(B[i].reps||2)-1);
+ if(a==='del')B.splice(i,1);
+ if(a==='copy')B.splice(i+1,0,clone(B[i]));
+ if(a==='up'&&i>0)[B[i-1],B[i]]=[B[i],B[i-1]];
+ if(a==='down'&&i<B.length-1)[B[i+1],B[i]]=[B[i],B[i+1]];
+ say('');render();
+});
+const fresh=blocks=>fill(clone(blocks));
+function insert(b){unlimit();let i=cur.blocks.findIndex(x=>x.kind==='cool');if(i<0)i=cur.blocks.length;cur.blocks.splice(i,0,b);open=[...open.map(x=>x>=i?x+1:x),i];render()}
+$('addInt').onclick=()=>insert(fresh([interval(5,D(800,102,107),J(120))])[0]);
+$('addStep').onclick=()=>insert(fresh([single('easy',T(600,75,82))])[0]);
+$('indoor').onchange=e=>{cur.indoor=e.target.checked;say('');update()};
+const theme=t=>{document.documentElement.dataset.theme=t;$('theme').textContent=t==='dark'?'☀ Hell':'☾ Dunkel';store.set('lb.theme',t)};
+theme(store.get('lb.theme','dark'));
+$('theme').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+$('name').oninput=e=>{cur.name=e.target.value;track()};
+const fromPreset=n=>({id:uid(),name:n==='Leer'?'Neues Workout':n,blocks:fresh(PRESETS[n]),indoor:false,ref:{tp:tpv(),l:lthr()}});
+for(const n of Object.keys(PRESETS)){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{open=[];picked=null;say('','','fitmsg');say('','','nextmsg');cur=fromPreset(n);say('');render()};$('presets').append(b)}
+$('crit').onclick=e=>{
+ const c=e.target.closest('[data-c]')?.dataset.c;if(!c)return;
+ if(c==='pace'&&!tpv())return say('Bitte zuerst die Schwellenpace eintragen.','warn','nextmsg');
+ if(c==='hr'&&!lthr())return say('Bitte zuerst die LTHR eintragen.','warn','nextmsg');
+ cfg.crit=c;saveP();cur.blocks=convert(cur.blocks,c);if(cur.full)cur.full=convert(cur.full,c);say('');say('','','nextmsg');render();
+};
+
+for(const k of['key','tp','lthr'])$(k).oninput=e=>{cfg[k]=e.target.value.trim();saveP()};
+// erst nach fertiger Eingabe umrechnen
+for(const k of['tp','lthr'])$(k).onchange=()=>{
+ if(k==='tp'&&cfg.tp){const v=parsePace(cfg.tp);if(!(v>=150&&v<=720)){cfg.tp='';say('Schwellenpace bitte als min:s zwischen 2:30 und 12:00.','bad','setmsg')}else{cfg.tp=mmss(v);say('','','setmsg')}$('tp').value=cfg.tp;saveP()}
+ retarget();render();
+};
+function showProfile(){
+ cfg=P.list[P.active];
+ for(const k of['key','tp','lthr'])$(k).value=cfg[k];
+ $('settings').open=!(cfg.key&&cfg.tp);say('','','setmsg');say('');say('','','fitmsg');say('','','nextmsg');
+ cur=store.get(curKey(),null)||fromPreset('6×1000 m');retarget();
+ hist.length=0;last=JSON.stringify(cur);$('undo').disabled=true;store.set(curKey(),cur);
+}
+saveP();showProfile();
+
+/* ---------- intervals.icu ---------- */
+async function api(path,opt={}){
+ let r;
+ try{r=await fetch('https://intervals.icu/api/v1/athlete/0'+path,{...opt,headers:{Authorization:'Basic '+btoa('API_KEY:'+cfg.key),'Content-Type':'application/json'}})}
+ catch(e){throw new Error('Keine Verbindung zu intervals.icu. Öffne die Datei in Edge, Chrome oder Firefox (nicht in einer Vorschau) und prüfe deine Internetverbindung.')}
+ if(r.status===401||r.status===403)throw new Error('intervals.icu lehnt den API-Schlüssel ab. Bitte in den Einstellungen prüfen.');
+ if(!r.ok){const e=new Error(`intervals.icu meldet Fehler ${r.status}: ${(await r.text()).slice(0,200)}`);e.status=r.status;throw e}
+ return r.json().catch(()=>({}));
+}
+const keyOk=()=>/^[\x21-\x7e]+$/.test(cfg.key);
+const runSettings=a=>(a.sportSettings||[]).find(x=>(x.types||[]).includes('Run'));
+$('load').onclick=async()=>{
+ if(!keyOk())return say('Bitte zuerst den API-Schlüssel eintragen.','bad','setmsg');
+ say('Lade …','','setmsg');
+ try{
+  const s=runSettings(await api(''));
+  if(!s)return say('Keine Lauf-Einstellungen gefunden. Bitte Werte selbst eintragen.','warn','setmsg');
+  const got=[];
+  // threshold_pace kommt in m/s
+  if(s.threshold_pace>1&&s.threshold_pace<8){cfg.tp=mmss(1000/s.threshold_pace);$('tp').value=cfg.tp;got.push('Schwellenpace '+cfg.tp)}
+  if(s.lthr){cfg.lthr=String(s.lthr);$('lthr').value=s.lthr;got.push('LTHR '+s.lthr)}
+  saveP();retarget();render();
+  say(got.length?'Übernommen: '+got.join(', '):'In intervals.icu sind für das Laufen weder Schwellenpace noch LTHR hinterlegt.',got.length?'good':'warn','setmsg');
+ }catch(e){say(e.message,'bad','setmsg')}
+};
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+$('date').value=iso(new Date());
+$('send').onclick=async()=>{
+ const p=problems(),types=new Set(cur.blocks.flatMap(b=>b.steps.map(s=>s.type)));
+ if(types.has('hr')&&!lthr())p.push('Für Pulsziele bitte die LTHR in den Einstellungen eintragen.');
+ if(!keyOk())p.push('Der API-Schlüssel fehlt oder enthält ungültige Zeichen.');
+ const date=$('date').value,days=Math.round((new Date(date)-new Date(iso(new Date())))/864e5);
+ if(!date)p.push('Bitte ein Datum wählen.');else if(days<0)p.push('Das Datum liegt in der Vergangenheit.');
+ if(p.length)return say(p.join('\n'),'bad');
+ const pace=types.has('pace'),hr=types.has('hr');
+ const ev={category:'WORKOUT',type:'Run',name:cur.name||'Workout',start_date_local:date+'T00:00:00',description:toText(),indoor:!!cur.indoor,target:pace&&!hr?'PACE':hr&&!pace?'HR':'AUTO'};
+ const sent=store.get('lb.sent',{}),k=P.active+'|'+cur.id+'|'+date;
+ $('send').disabled=true;say('Sende …');
+ try{
+  let noTp=false;
+  if(pace){const s=runSettings(await api(''));noTp=!(s&&s.threshold_pace>0)}
+  // Neu anlegen und die alte Fassung löschen: geänderte Einträge kommen sonst evtl. nicht auf der Uhr an
+  const res=await api('/events',{method:'POST',body:JSON.stringify(ev)}),old=sent[k];
+  sent[k]=res.id;store.set('lb.sent',sent);
+  let t=(old?'Aktualisiert':'Gesendet')+': liegt im intervals.icu-Kalender. Von dort geht es zu Garmin Connect; danach die Uhr synchronisieren.',c='good';
+  if(old)try{await api('/events/'+old,{method:'DELETE'})}catch(e){if(e.status!==404){t+='\nHinweis: Die alte Fassung konnte nicht gelöscht werden. Bitte im intervals.icu-Kalender entfernen.';c='warn'}}
+  if(noTp){t+='\nAchtung: In intervals.icu ist keine Lauf-Schwellenpace hinterlegt. Die Pace-Ziele fehlen dann wahrscheinlich auf der Uhr. Dort eintragen und erneut senden.';c='warn'}
+  if(days>6){t+='\nHinweis: Zu Garmin werden nur die nächsten 7 Tage übertragen. Dieses Workout folgt später.';c='warn'}
+  if(pace&&hr){t+='\nHinweis: Pace und Puls gemischt kommt über intervals.icu nicht immer vollständig an. Prüfe die Schritte auf der Uhr.';c='warn'}
+  say(t,c);
+ }catch(e){say(e.message,'bad')}
+ $('send').disabled=false;
+};
+const setForm=v=>{cur.form=v;say('');update()};
+$('formDown').onclick=()=>setForm(-1);$('formUp').onclick=()=>setForm(1);$('formZero').onclick=()=>setForm(0);
+
+/* ---------- Wenig Zeit ---------- */
+// Reihenfolge: lockere Teile, Ein-/Auslaufen, Wiederholungen, zuletzt Notkürzung
+function shorten(min){
+ const B=clone(cur.full||cur.blocks),Z=min*60;
+ const len=b=>(b.kind==='int'?b.reps:1)*b.steps.reduce((a,s)=>a+secOf(s),0),tot=()=>outBlocks(B).reduce((a,b)=>a+len(b),0);
+ const trim=(kind,floor)=>{for(const b of B.filter(x=>x.kind===kind))for(const s of b.steps){const ex=tot()-Z,now=secOf(s);if(ex<=0)return;if(s.r||now<=floor)continue;
+  const next=Math.max(floor,now-ex);
+  if(s.by==='dist')s.m=Math.min(s.m,Math.max(100,Math.floor(next/paceEst(s)*10)*100));else s.sec=Math.max(floor,s.sec-Math.ceil(ex/30)*30)}};
+ const reps=low=>{while(tot()>Z){const c=B.filter(b=>b.kind==='int'&&b.reps>low).sort((x,y)=>len(y)-len(x))[0];if(!c)return;c.reps--}};
+ trim('easy',300);trim('warm',600);trim('cool',300);reps(2);trim('warm',420);trim('cool',180);reps(1);trim('easy',60);
+ return{B,total:tot()};
+}
+$('times').onclick=e=>{
+ const t=e.target.closest('[data-min]');if(!t)return;
+ if(t.dataset.min==='full'){if(cur.full)cur.blocks=cur.full;unlimit();say('');render();return}
+ let m=Number(t.dataset.min);if(!m)m=Number(prompt('Wie viele Minuten hast du?',cur.limit||40));
+ if(!(m>=10&&m<=600))return;
+ const full=clone(cur.full||cur.blocks),x=shorten(m),over=x.total>m*60+30;
+ cur.full=full;cur.blocks=x.B;cur.limit=m;say('');render();
+ say(over?`Kürzer als ${fmtDur(x.total)} geht nicht, ohne Teile zu löschen.`:JSON.stringify(x.B)===JSON.stringify(full)?`Das Workout dauert nur ${fmtDur(x.total)}, es muss nichts gekürzt werden.`:`Gekürzt auf ${fmtDur(x.total)}. „voll“ stellt das Original wieder her.`,over?'warn':'good','fitmsg');
+};
+$('next').onclick=()=>{
+ const B=clone(cur.full||cur.blocks),done=[];
+ const longer=s=>{if(s.by==='dist'&&s.m>=2000){s.m+=500;done.push('Belastung je 500 m länger')}else if(s.by==='time'&&s.sec>=600){s.sec+=120;done.push('Belastung je 2 min länger')}else return false;return true};
+ for(const b of B){
+  const work=b.steps.filter((s,i)=>roleOf(b,s,i)==='work');if(!work.length)continue;
+  if(work.map(longer).some(x=>x)||b.kind!=='int')continue;
+  const n=Math.min(100,b.reps+(work.every(s=>secOf(s)<=75)?2:1));
+  if(n>b.reps){done.push(`${b.reps} → ${n} Wiederholungen`);b.reps=n}
+ }
+ if(!done.length){const e=B.filter(x=>x.kind==='easy'&&!x.steps[0].r).map(x=>x.steps[0]).sort((a,b)=>secOf(b)-secOf(a))[0];
+  if(e){if(e.by==='dist'){e.m+=1000;done.push('Lauf 1 km länger')}else{e.sec+=300;done.push('Lauf 5 min länger')}}}
+ if(!done.length)return say('Hier gibt es nichts zu steigern.','warn','nextmsg');
+ unlimit();
+ const m=cur.name.match(/^(.*) · Stufe (\d+)$/);
+ cur={...cur,id:uid(),name:m?`${m[1]} · Stufe ${Number(m[2])+1}`:`${cur.name} · Stufe 2`,blocks:B};
+ say('');render();
+ say(`${cur.name}: ${[...new Set(done)].join(', ')}. Mit „Speichern“ behältst du die Stufe.`,'good','nextmsg');
+};
+$('barSend').onclick=()=>{$('sendcard').scrollIntoView({behavior:'smooth',block:'center'});if(!$('send').disabled)$('send').click()};
+function download(data,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$('fit').onclick=()=>{
+ const p=problems();if(p.length)return say(p.join('\n'),'bad');
+ download(fitBytes(),(cur.name.replace(/[^\p{L}\p{N} ._-]/gu,' ').trim()||'Workout')+'.fit','application/octet-stream');
+ say('FIT-Datei gespeichert. Uhr per USB anschließen und die Datei in den Ordner GARMIN/NewFiles kopieren.','good');
+};
+
+/* ---------- Bibliothek (Zielwerte werden an die aktuellen Schwellenwerte angepasst) ---------- */
+function lib(){
+ const l=store.get('lb.lib',[]);
+ $('lib').innerHTML=l.length?l.map((w,i)=>`<div class="item"><span>${esc(w.name)}</span><span class="right row"><button data-open="${i}">Öffnen</button><button data-rm="${i}" aria-label="löschen">✕</button></span></div>`).join(''):'<p class="hint">Noch nichts gespeichert.</p>';
+}
+$('lib').onclick=e=>{
+ const l=store.get('lb.lib',[]),o=e.target.dataset.open,r=e.target.dataset.rm;
+ if(o!==undefined){open=[];picked=null;cur=clone(l[o]);delete cur.form;unlimit();retarget();say('');render();scrollTo(0,0)}
+ if(r!==undefined&&confirm(`„${l[r].name}“ löschen?`)){l.splice(r,1);store.set('lb.lib',l);lib()}
+};
+$('save').onclick=()=>{const l=store.get('lb.lib',[]),i=l.findIndex(w=>w.id===cur.id),w=clone(cur);delete w.form;delete w.full;delete w.limit;i<0?l.push(w):l[i]=w;if(!store.set('lb.lib',l))alert('Speichern in diesem Browser nicht möglich.');lib()};
+$('exp').onclick=()=>download(JSON.stringify(store.get('lb.lib',[]),null,1),'Meine Laufworkouts.json','application/json');
+$('impBtn').onclick=()=>$('imp').click();
+const valid=w=>w&&typeof w.id==='string'&&typeof w.name==='string'&&Array.isArray(w.blocks)&&w.blocks.every(b=>b.kind in KIND&&(b.kind!=='int'||(Number.isInteger(b.reps)&&b.reps>0&&b.reps<=100))&&Array.isArray(b.steps)&&b.steps.length>0&&b.steps.every(s=>['time','dist'].includes(s.by)&&Number.isFinite(s.sec)&&Number.isFinite(s.m)&&['pct','pace','hr','open'].includes(s.type)&&[undefined,'work','rec'].includes(s.r)&&(s.from===undefined||s.from===null||(Array.isArray(s.from)&&s.from.every(Number.isFinite)))&&[s.lo,s.hi].every(v=>v===''||Number.isFinite(v))));
+$('imp').onchange=async e=>{
+ try{const n=JSON.parse(await e.target.files[0].text());if(!Array.isArray(n)||!n.every(valid))throw 0;
+  const l=store.get('lb.lib',[]);for(const w of n){const i=l.findIndex(x=>x.id===w.id);i<0?l.push(w):l[i]=w}store.set('lb.lib',l);lib();
+ }catch(x){alert('Diese Datei ist keine Lauf-Workout-Sicherung.')}
+ e.target.value='';
+};
+render();lib();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
