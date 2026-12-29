@@ -1,4 +1,4 @@
-const C='lb-v1',FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
+const C='lb-v5',FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 // Netz zuerst, damit neue Versionen sofort ankommen; offline aus dem Speicher
